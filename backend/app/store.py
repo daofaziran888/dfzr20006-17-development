@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.seed import SEED_ROWS
+from app.seed import AUX_SEED_ROWS, SEED_ROWS
 
 
 class Store:
@@ -14,12 +14,28 @@ class Store:
         self._tables: dict[str, list[dict[str, Any]]] = {
             name: [dict(row) for row in rows] for name, rows in SEED_ROWS.items()
         }
+        # 辅助工作流表（如演练占用清单、场次、回执）不参与业务模块统计，
+        # 避免把跨模块流程误当成第 19 个模块。
+        self._aux_tables: dict[str, list[dict[str, Any]]] = {
+            name: [dict(row) for row in rows] for name, rows in AUX_SEED_ROWS.items()
+        }
 
     def module_names(self) -> list[str]:
         return sorted(self._tables)
 
     def rows(self, module: str) -> list[dict[str, Any]]:
         return self._tables.setdefault(module, [])
+
+    def aux(self, name: str) -> list[dict[str, Any]]:
+        """演练占用清单等工作流表：独立命名空间，按需建立。"""
+        return self._aux_tables.setdefault(name, [])
+
+    def reset_aux(self) -> None:
+        """把工作流表恢复为种子数据，测试与演示均可重复执行。"""
+        self._aux_tables = {
+            name: [dict(row) for row in rows] for name, rows in AUX_SEED_ROWS.items()
+        }
+
 
     def find(self, module: str, entry_id: int) -> dict[str, Any] | None:
         for row in self.rows(module):

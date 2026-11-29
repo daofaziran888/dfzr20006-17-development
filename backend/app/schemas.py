@@ -19,6 +19,8 @@ class ActionResult(BaseModel):
     ok: bool
     message: str
     entry: dict[str, Any] | None = None
+    # 多步流程（批排、续排、核销）逐条结果，失败时也能带回来给前端展示。
+    detail: dict[str, Any] | None = None
 
 
 class EntryPayload(BaseModel):
